@@ -26,9 +26,9 @@ def scan_directory(path):
     try:
         with os.scandir(path) as entries:
             for entry in entries:
-                details = {"name": entry.name, "size": 0, "is_dir": False}
                 if entry.is_symlink():
                     continue
+                details = {"name": entry.name, "size": 0, "is_dir": False}
 
                 if entry.is_dir():
                     size = get_size(entry.path)
