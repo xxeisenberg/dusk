@@ -1,15 +1,27 @@
 from textual.app import App, ComposeResult
 from textual.widgets import Header, Footer, DataTable
+from . import scanner
+import os
+import humanize
 
-DUMMY_ROWS = [
-    ("Name", "Size", "Usage"),
-    ("wallpapers", "1.4GB", "47.32%"),
-    ("Screenshots","824 MiB","32.4%"),
-    ("Photos", "261 MiB", "10.3%")
-]
 
 class Dusk(App):
     TITLE = "dusk"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.current_path = os.getcwd()
+        size, data = scanner.scan_directory(self.current_path)
+        result = data
+        final =[]
+        for res in result:
+            res["size"] = humanize.naturalsize(res["size"])
+            res["percentage"] = f"{res["percentage"]}%"
+            if res["is_dir"] == True:
+                res["name"] = f"> {res["name"]}"
+            del res["is_dir"]
+            final.append(tuple([res["name"], res["size"], res["percentage"]]))
+        self.data = final
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -18,6 +30,6 @@ class Dusk(App):
 
     def on_mount(self):
         table = self.query_one(DataTable)
-        table.add_columns(*DUMMY_ROWS[0])
-        table.add_rows(DUMMY_ROWS[1:])
+        table.add_columns("Name", "Size", "Percentage")
+        table.add_rows(self.data)
         table.cursor_type = "row"
