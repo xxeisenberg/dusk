@@ -11,9 +11,17 @@ class Dusk(App):
     TITLE = "dusk"
 
     CSS = """
+    Screen {
+        overflow: hidden;
+    }
+
     #info {
         height: auto;
         padding: 1 2;
+    }
+
+    DataTable {
+        height: 1fr;
     }
     """
 
