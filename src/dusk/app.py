@@ -3,6 +3,7 @@ from textual.widgets import Header, Footer, DataTable, Static
 from . import scanner
 import os
 import humanize
+from rich.progress_bar import ProgressBar
 
 
 class Dusk(App):
@@ -34,7 +35,7 @@ class Dusk(App):
 
     def on_mount(self):
         table = self.query_one(DataTable)
-        table.add_columns("Name", "Size", "Percentage")
+        table.add_columns("Name", "Size", "Percentage", "Usage")
         table.add_rows(self.data)
         table.cursor_type = "row"
         self.load_dir()
@@ -48,7 +49,10 @@ class Dusk(App):
         for res in self.data:
             name = res["name"]
             size = humanize.naturalsize(res["size"])
-            per = f"{res["percentage"]}%"
+            percentage = res["percentage"]
+            bar = ProgressBar(total=100, completed=percentage, width=20, complete_style="cyan", style="grey23")
+
+            per = f"{bar} {percentage:.2f}%"
 
             if res["is_dir"]:
                 name = f"> {name}"
@@ -56,7 +60,7 @@ class Dusk(App):
             if not res.get("accessible", True):
                 size += "(Incomplete)"
 
-            table.add_row(name, size, per)
+            table.add_row(name, size, per, bar)
 
         self.query_one("#info", Static).update(
             f"Path: {self.current_path}\n"
