@@ -37,7 +37,6 @@ class Dusk(App):
     def on_mount(self):
         table = self.query_one(DataTable)
         table.add_columns("Name", "Size", "Percentage", "Usage")
-        table.add_rows(self.data)
         table.cursor_type = "row"
         self.load_dir()
 
@@ -110,5 +109,5 @@ class Dusk(App):
     def action_refresh(self):
         if any(worker.is_running for worker in self.workers):
             pass
-        
+
         self.load_dir()
