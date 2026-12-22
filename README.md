@@ -4,6 +4,8 @@ A simple terminal-based disk usage analyzer written in Python using Textual.
 
 I built dusk as a small project to explore TUIs and filesystem operations in Python. It helps you figure out what's taking up space on your disk without leaving the terminal.
 
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/1f7c43a7-8cc5-42c6-af22-385485c378ff" />
+
 ## Features
 * Files and directories sorted by size
 * Navigation between directories
