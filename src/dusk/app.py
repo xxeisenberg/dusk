@@ -4,6 +4,7 @@ from . import scanner
 import os
 import humanize
 from rich.progress_bar import ProgressBar
+from textual import work
 
 
 class Dusk(App):
@@ -40,9 +41,7 @@ class Dusk(App):
         table.cursor_type = "row"
         self.load_dir()
 
-    def load_dir(self):
-        self.total_size, self.data = scanner.scan_directory(self.current_path)
-
+    def render_dir(self):
         table = self.query_one(DataTable)
         table.clear()
 
@@ -52,7 +51,7 @@ class Dusk(App):
             percentage = res["percentage"]
             bar = ProgressBar(total=100, completed=percentage, width=20, complete_style="cyan", style="grey23")
 
-            per = f"{bar} {percentage:.2f}%"
+            per = f"{percentage:.2f}%"
 
             if res["is_dir"]:
                 name = f"> {name}"
@@ -67,7 +66,28 @@ class Dusk(App):
             f"Total: {humanize.naturalsize(self.total_size)}"
         )
 
+    @work(thread=True, exclusive=True)
+    def load_dir(self):
+        path = self.current_path
+
+        self.call_from_thread(self.query_one("#info", Static).update, f"Scanning: {path}...")
+
+        total, data = scanner.scan_directory(path)
+
+        self.call_from_thread(self.finish_scan, path, total, data)
+
+    def finish_scan(self, path, total, data):
+        if path != self.current_path:
+            return
+
+        self.total_size = total
+        self.data = data
+        self.render_dir()
+
     def on_data_table_row_selected(self, event):
+        if any(worker.is_running for worker in self.workers):
+            return
+
         selected = self.data[event.cursor_row]
 
         if selected["is_dir"]:
@@ -81,8 +101,14 @@ class Dusk(App):
                 self.notify("Permission denied", severity="error")
 
     def action_go_back(self):
+        if any(worker.is_running for worker in self.workers):
+            pass
+
         self.current_path = os.path.dirname(self.current_path)
         self.load_dir()
 
     def action_refresh(self):
+        if any(worker.is_running for worker in self.workers):
+            pass
+        
         self.load_dir()
