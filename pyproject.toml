@@ -1,5 +1,5 @@
 [project]
-name = "dusk"
+name = "dusk-tui"
 version = "0.1.0"
 description = "Analyse what's eating up your disk"
 readme = "README.md"
@@ -11,6 +11,9 @@ dependencies = [
     "humanize>=4.17.0",
     "textual>=8.2.8",
 ]
+
+[tool.uv.build-backend]
+module-name = "dusk"
 
 [project.scripts]
 dusk = "dusk:main"
